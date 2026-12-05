@@ -177,12 +177,18 @@ the default of all known-local clusters.
    Overrides Tilt telemetry.
   </p>
   <p>
-   By default, Tilt does not send telemetry. After you successfully run a Tiltfile,
-the Tilt web UI will nudge you to opt in or opt out of telemetry.
+   Tilt only sends telemetry if the
+   <code class="docutils literal notranslate">
+    <span class="pre">
+     TILT_ANALYTICS_URL
+    </span>
+   </code>
+   environment variable is
+set to the address of a telemetry server.
   </p>
   <p>
-   The Tiltfile can override these telemetry settings, for teams
-that always want telemetry enabled or disabled.
+   When it is set, the Tiltfile can override each user’s telemetry opt-in or opt-out,
+for teams that always want telemetry enabled or disabled.
   </p>
   <dl class="field-list simple">
    <dt class="field-odd">
@@ -199,7 +205,13 @@ that always want telemetry enabled or disabled.
        bool
       </span>
      </code>
-     ) – if true, telemetry will be turned on. If false, telemetry will be turned off.
+     ) – if true, telemetry will be turned on when
+     <code class="docutils literal notranslate">
+      <span class="pre">
+       TILT_ANALYTICS_URL
+      </span>
+     </code>
+     is set. If false, telemetry will be turned off.
     </p>
    </dd>
    <dt class="field-even">
