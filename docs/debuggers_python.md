@@ -65,6 +65,57 @@ When using `remote-pdb`, the log line that tells you that your debugger is activ
 
 (See [this interactive snapshot](https://cloud.tilt.dev/snapshot/Aer7necLsNHx2TGFkfc=) for a closer look.)
 
+## PyCharm and debugpy
+
+PyCharm can attach to a Python process running in a Tilt-managed Kubernetes pod through `debugpy`. The example below uses port `5678`; replace the resource name and container path with the values from your app.
+
+### Start Tilt from PyCharm
+
+To keep `tilt up` in a named run configuration, open **Run | Edit Configurations**, add a **Shell Script** configuration, and set its script text to `tilt up`. Set the working directory to the directory containing your `Tiltfile`, and enable **Execute in the terminal** so Tilt can use the terminal interactively. You can also start `tilt up` from PyCharm's Terminal tool window.
+
+### Start the app with debugpy
+
+Add [debugpy](https://github.com/microsoft/debugpy) to the development dependencies in the image used by your Python resource. Start the app through debugpy, for example:
+
+```shell
+python -m debugpy --listen 0.0.0.0:5678 --wait-for-client app.py
+```
+
+Keep your existing application command after the debugpy options if you use a framework or a different entry point. `--wait-for-client` pauses startup until PyCharm connects; remove it when you want the app to start without waiting for a debugging session.
+
+If your pod manifest declares container ports, add `5678` to its existing list:
+
+```yaml
+ports:
+  - containerPort: 5678
+```
+
+Forward the debugger port from the resource in your `Tiltfile` (add the port to the existing `k8s_resource` call if it already has one):
+
+```python
+k8s_resource('example-python', port_forwards=[5678])
+```
+
+The example assumes the pod listens on port `5678` and Tilt forwards it to the same local port. This is for a development environment; do not enable the debug server in a production image or expose its port publicly.
+
+### Attach the PyCharm debugger
+
+1. In PyCharm, open **Run | Edit Configurations**, add an **Attach to DAP** configuration, and set its remote address to `127.0.0.1:5678`.
+2. Add a path mapping from your local project directory to the directory containing the source inside the container (for example, `/app`). This lets PyCharm match container stack frames to files open in the IDE.
+3. Start `tilt up`, then start the **Attach to DAP** configuration. If the app uses `--wait-for-client`, it continues after the debugger attaches. Set breakpoints in the mapped local files.
+
+The Attach to DAP configuration connects to the process already running in the pod; it does not launch the app. For more details, see [PyCharm's Attach to DAP guide](https://www.jetbrains.com/help/pycharm/run-debug-configuration-attach-to-dap.html).
+
+### Use a Python console with the pod's interpreter
+
+PyCharm's Python Console runs with the interpreter selected for the project. PyCharm documents remote interpreters for SSH, Docker, Docker Compose, and WSL (on Windows), but it does not attach that console to an existing Tilt-managed Kubernetes pod. To start a separate interactive Python prompt in the running pod, use PyCharm's Terminal or another terminal:
+
+```shell
+kubectl exec -it deploy/example-python -- python
+```
+
+Replace `example-python` with your Deployment name. To inspect or evaluate code in the app process itself, use the debugger's **Evaluate Expression** while it is paused. See [PyCharm's Python Console guide](https://www.jetbrains.com/help/pycharm/console-python-console.html) for the interpreters supported by the IDE.
+
 ## Connecting Your Own Debugger
 
 Tilt itself does not have any code for connecting to a particular debugger. None
