@@ -16,7 +16,7 @@ As you edit your code, Tilt will automatically run update steps such as building
 Let's test it out:
  1. Navigate to the "web" resource in the Tilt UI and click "Clear Logs"
  2. Open `web/vite.config.js` in your favorite editor
- 3. Find the `logLevel` line and change it from `'error'` to `'info'`
+ 3. Find the `logLevel` line and change it from `'warn'` to `'info'`
  4. Save the file
  5. Watch magic happen for the `web` resource in the Tilt UI 
 
